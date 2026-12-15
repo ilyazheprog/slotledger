@@ -1,0 +1,15 @@
+[project]
+name = "slotledger"
+version = "0.1.0"
+description = "Transactional holds for shared resources in PostgreSQL"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115,<1", "psycopg[binary]>=3.2,<4", "uvicorn>=0.34,<1", "pydantic>=2.10,<3"]
+
+[dependency-groups]
+dev = ["httpx>=0.28,<1", "ruff==0.17.7", "mypy==2.4.1", "hypothesis>=6.120,<7"]
+
+[tool.ruff.lint]
+extend-select = ["I", "B", "UP", "ASYNC"]
+
+[tool.mypy]
+strict = true

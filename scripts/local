@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run a command against an isolated PostgreSQL cluster owned by this process.
+set -euo pipefail
+if ! command -v initdb >/dev/null; then
+  pg_bin=$(pg_config --bindir)
+  export PATH="$pg_bin:$PATH"
+fi
+dbdir=$(mktemp -d /tmp/ledger.XXXXXXXXXX)
+export PGHOST="$dbdir" PGUSER=demo PGPORT=5432 PGDATABASE=postgres
+unset PGSERVICE PGHOSTADDR PGOPTIONS
+cleanup() {
+  if [[ -f "$dbdir/data/postmaster.pid" ]]; then
+    pg_ctl -D "$dbdir/data" -m fast -w stop >/dev/null || return 1
+  fi
+  if [[ "$dbdir" == /tmp/ledger.?????????? ]]; then
+    rm -rf -- "$dbdir"
+  fi
+}
+trap cleanup EXIT
+initdb -D "$dbdir/data" --no-locale -E UTF8 -U demo -A trust >/dev/null
+pg_ctl -D "$dbdir/data" -l "$dbdir/log" -o "-h '' -k $dbdir -c max_connections=155" -w start >/dev/null
+"$@"
